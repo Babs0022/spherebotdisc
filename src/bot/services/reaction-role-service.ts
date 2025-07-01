@@ -1,59 +1,42 @@
 
-import fs from 'fs/promises';
-import path from 'path';
+import { db } from '../firebase';
+import { collection, addDoc, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 
-const dataPath = path.join(__dirname, '../data/reaction-roles.json');
-
-type ReactionRoleData = {
-    [messageId: string]: {
-        [emoji: string]: string; // emoji -> roleId
-    }
-};
-
-async function readData(): Promise<ReactionRoleData> {
-    try {
-        const data = await fs.readFile(dataPath, 'utf-8');
-        return JSON.parse(data);
-    } catch (error: any) {
-        if (error.code === 'ENOENT') {
-            return {}; // File doesn't exist, return empty data
-        }
-        throw error;
-    }
-}
-
-async function writeData(data: ReactionRoleData): Promise<void> {
-    await fs.writeFile(dataPath, JSON.stringify(data, null, 4));
-}
-
+const reactionRolesRef = collection(db, 'reaction_roles');
 
 export async function addReactionRole(messageId: string, emoji: string, roleId: string): Promise<void> {
-    const data = await readData();
-    if (!data[messageId]) {
-        data[messageId] = {};
+    // A robust way to handle this is to remove any existing role for the same message/emoji pair before adding.
+    // This prevents duplicate entries if an admin makes a mistake.
+    const q = query(reactionRolesRef, where('messageId', '==', messageId), where('emoji', '==', emoji));
+    const querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+        for(const docSnap of querySnapshot.docs) {
+            await deleteDoc(doc(db, 'reaction_roles', docSnap.id));
+        }
     }
-    data[messageId][emoji] = roleId;
-    await writeData(data);
+
+    await addDoc(reactionRolesRef, { messageId, emoji, roleId });
 }
 
 export async function removeReactionRole(messageId: string, emoji: string): Promise<boolean> {
-    const data = await readData();
-    if (data[messageId] && data[messageId][emoji]) {
-        delete data[messageId][emoji];
-        if (Object.keys(data[messageId]).length === 0) {
-            delete data[messageId];
-        }
-        await writeData(data);
+    const q = query(reactionRolesRef, where('messageId', '==', messageId), where('emoji', '==', emoji));
+    const querySnapshot = await getDocs(q);
+    
+    if (!querySnapshot.empty) {
+        const docId = querySnapshot.docs[0].id;
+        await deleteDoc(doc(db, 'reaction_roles', docId));
         return true;
     }
     return false;
 }
 
 export async function getRoleForReaction(messageId: string, emoji: string): Promise<string | null> {
-    const data = await readData();
-    const messageRoles = data[messageId];
-    if (messageRoles && messageRoles[emoji]) {
-        return messageRoles[emoji];
+    const q = query(reactionRolesRef, where('messageId', '==', messageId), where('emoji', '==', emoji));
+    const querySnapshot = await getDocs(q);
+    
+    if (!querySnapshot.empty) {
+        return querySnapshot.docs[0].data().roleId;
     }
     return null;
 }

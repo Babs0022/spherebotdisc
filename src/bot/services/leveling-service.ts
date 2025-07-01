@@ -1,74 +1,34 @@
 
-import fs from 'fs/promises';
-import path from 'path';
+import { db } from '../firebase';
+import { doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, getDocs } from 'firebase/firestore';
 
-const levelsDataPath = path.join(__dirname, '../data/levels.json');
-const rewardsDataPath = path.join(__dirname, '../data/level-rewards.json');
-
-type LevelData = {
-    [userId: string]: {
-        xp: number;
-        level: number;
-    }
+type UserData = {
+    xp: number;
+    level: number;
 };
-
-type LevelRewardData = {
-    [level: string]: string; // level -> roleId
-};
-
-
-async function readData(): Promise<LevelData> {
-    try {
-        const data = await fs.readFile(levelsDataPath, 'utf-8');
-        return JSON.parse(data);
-    } catch (error: any) {
-        if (error.code === 'ENOENT') {
-            return {}; // File doesn't exist, return empty data
-        }
-        throw error;
-    }
-}
-
-async function writeData(data: LevelData): Promise<void> {
-    await fs.writeFile(levelsDataPath, JSON.stringify(data, null, 4));
-}
-
-async function readRewardsData(): Promise<LevelRewardData> {
-    try {
-        const data = await fs.readFile(rewardsDataPath, 'utf-8');
-        return JSON.parse(data);
-    } catch (error: any) {
-        if (error.code === 'ENOENT') {
-            await writeRewardsData({}); // Create the file if it doesn't exist
-            return {};
-        }
-        throw error;
-    }
-}
-
-async function writeRewardsData(data: LevelRewardData): Promise<void> {
-    await fs.writeFile(rewardsDataPath, JSON.stringify(data, null, 4));
-}
 
 export async function addLevelReward(level: number, roleId: string): Promise<void> {
-    const data = await readRewardsData();
-    data[level.toString()] = roleId;
-    await writeRewardsData(data);
+    const rewardRef = doc(db, 'level_rewards', level.toString());
+    await setDoc(rewardRef, { roleId });
 }
 
 export async function removeLevelReward(level: number): Promise<boolean> {
-    const data = await readRewardsData();
-    if (data[level.toString()]) {
-        delete data[level.toString()];
-        await writeRewardsData(data);
+    const rewardRef = doc(db, 'level_rewards', level.toString());
+    const rewardSnap = await getDoc(rewardRef);
+    if (rewardSnap.exists()) {
+        await deleteDoc(rewardRef);
         return true;
     }
     return false;
 }
 
 export async function getRewardForLevel(level: number): Promise<string | null> {
-    const data = await readRewardsData();
-    return data[level.toString()] || null;
+    const rewardRef = doc(db, 'level_rewards', level.toString());
+    const rewardSnap = await getDoc(rewardRef);
+    if (rewardSnap.exists()) {
+        return rewardSnap.data().roleId;
+    }
+    return null;
 }
 
 
@@ -80,22 +40,25 @@ function calculateLevelForXp(xp: number): number {
     return Math.floor(Math.sqrt(xp / 100));
 }
 
-export async function getUserData(userId: string): Promise<{ xp: number; level: number }> {
-    const data = await readData();
-    return data[userId] || { xp: 0, level: 0 };
+export async function getUserData(userId: string): Promise<UserData> {
+    const userRef = doc(db, 'users', userId);
+    const userSnap = await getDoc(userRef);
+    if (userSnap.exists()) {
+        return userSnap.data() as UserData;
+    }
+    return { xp: 0, level: 0 };
 }
 
 export async function addXp(userId: string, amount: number): Promise<{ leveledUp: boolean, oldLevel: number, newLevel: number, rewardRoleIds: string[] }> {
-    const data = await readData();
-    const user = data[userId] || { xp: 0, level: 0 };
+    const userRef = doc(db, 'users', userId);
+    const user = await getUserData(userId);
 
     const oldLevel = user.level;
     user.xp += amount;
     const newLevel = calculateLevelForXp(user.xp);
     user.level = newLevel;
 
-    data[userId] = user;
-    await writeData(data);
+    await setDoc(userRef, user);
     
     const rewardRoleIds: string[] = [];
     if (newLevel > oldLevel) {
@@ -116,8 +79,14 @@ export async function addXp(userId: string, amount: number): Promise<{ leveledUp
 }
 
 export async function getUserRank(userId: string): Promise<number> {
-    const data = await readData();
-    const sortedUsers = Object.entries(data).sort(([, a], [, b]) => b.xp - a.xp);
-    const rank = sortedUsers.findIndex(([id]) => id === userId) + 1;
-    return rank === 0 ? Object.keys(data).length + 1 : rank; // If user not found, they are last
+    const usersRef = collection(db, 'users');
+    const q = query(usersRef, orderBy('xp', 'desc'));
+    const querySnapshot = await getDocs(q);
+    
+    const sortedUsers = querySnapshot.docs.map(doc => doc.id);
+    const rank = sortedUsers.indexOf(userId) + 1;
+    
+    // If user is not found, they might have 0 xp and not be in the collection yet.
+    // In that case, their rank is after everyone else.
+    return rank === 0 ? querySnapshot.size + 1 : rank;
 }
