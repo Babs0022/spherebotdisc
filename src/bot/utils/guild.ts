@@ -1,0 +1,26 @@
+import { client } from '@/bot/core';
+import type { Guild } from 'discord.js';
+
+/**
+ * Fetches the configured guild instance.
+ * @returns The guild instance, or null if not found or not configured.
+ */
+export async function getGuild(): Promise<Guild | null> {
+    if (!client.isReady()) {
+        console.warn("getGuild called before client is ready.");
+        return null;
+    }
+    
+    const guildId = process.env.DISCORD_GUILD_ID;
+    if (!guildId) {
+        console.error("DISCORD_GUILD_ID is not set in .env file.");
+        return null;
+    }
+    try {
+        // Use client from the imported core module
+        return await client.guilds.fetch(guildId);
+    } catch (error) {
+        console.error("Could not fetch the configured guild:", error);
+        return null;
+    }
+}

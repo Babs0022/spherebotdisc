@@ -28,8 +28,7 @@ export default function InvitesPage() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const botApiUrl = process.env.NEXT_PUBLIC_BOT_API_URL || 'http://localhost:3001/api/invite-stats';
-        const response = await fetch(botApiUrl);
+        const response = await fetch('/api/invite-stats');
         if (!response.ok) {
           throw new Error('Failed to fetch stats from bot API');
         }

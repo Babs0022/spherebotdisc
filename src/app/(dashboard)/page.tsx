@@ -26,8 +26,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const botApiUrl = process.env.NEXT_PUBLIC_BOT_API_URL || 'http://localhost:3001/api/dashboard-stats';
-        const response = await fetch(botApiUrl);
+        const response = await fetch('/api/dashboard-stats');
         if (!response.ok) {
           throw new Error('Failed to fetch stats from bot API');
         }

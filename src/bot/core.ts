@@ -1,10 +1,8 @@
 
-import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder, Partials, ChannelType, Guild } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder, Partials, ChannelType } from 'discord.js';
 import { config } from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
-import express from 'express';
-import cors from 'cors';
 import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
 import { defaultServerRules } from '@/bot/rules';
 import { logModerationAction } from './utils/modlog';
@@ -14,10 +12,6 @@ import * as reactionRoleService from './services/reaction-role-service';
 config();
 
 const token = process.env.DISCORD_BOT_TOKEN;
-
-if (!token) {
-    throw new Error("DISCORD_BOT_TOKEN is not defined in your .env file.");
-}
 
 // Create a new client instance
 const client = new Client({ 
@@ -55,7 +49,7 @@ const loadCommands = async () => {
 
 // When the client is ready, run this code (only once)
 client.once(Events.ClientReady, c => {
-    console.log(`Ready! Logged in as ${c.user.tag}`);
+    console.log(`Bot Ready! Logged in as ${c.user.tag}`);
 });
 
 // Listen for interactions
@@ -260,112 +254,14 @@ client.on(Events.MessageReactionRemove, async (reaction, user) => {
     }
 });
 
-async function getGuild(): Promise<Guild | null> {
-    const guildId = process.env.DISCORD_GUILD_ID;
-    if (!guildId) {
-        console.error("DISCORD_GUILD_ID is not set in .env file.");
-        return null;
+export const startBot = async () => {
+    if (!token) {
+        throw new Error("DISCORD_BOT_TOKEN is not defined in your .env file.");
     }
-    try {
-        return await client.guilds.fetch(guildId);
-    } catch (error) {
-        console.error("Could not fetch the configured guild:", error);
-        return null;
-    }
-}
-
-
-const start = async () => {
     await loadCommands();
     // Log in to Discord with your client's token
     await client.login(token);
-
-    // Start bot API server for web dashboard communication
-    const app = express();
-    const port = process.env.BOT_API_PORT || 3001;
-    app.use(express.json());
-    app.use(cors());
-
-    app.post('/announce', async (req, res) => {
-        const { title, message } = req.body;
-        const channelId = process.env.DISCORD_ANNOUNCEMENT_CHANNEL_ID;
-
-        if (!title || !message) {
-            return res.status(400).json({ error: 'Title and message are required.' });
-        }
-        if (!channelId) {
-            console.error('DISCORD_ANNOUNCEMENT_CHANNEL_ID is not set in .env file.');
-            return res.status(500).json({ error: 'Announcement channel is not configured on the bot server.' });
-        }
-
-        try {
-            const channel = await client.channels.fetch(channelId);
-            if (channel instanceof TextChannel) {
-                const embed = new EmbedBuilder()
-                    .setTitle(title)
-                    .setDescription(message)
-                    .setColor(0x5865F2) // Discord Blurple
-                    .setTimestamp();
-                
-                await channel.send({ embeds: [embed] });
-                res.status(200).json({ success: true, message: "Announcement sent." });
-            } else {
-                res.status(404).json({ error: 'Announcement channel not found or is not a text channel.' });
-            }
-        } catch (error) {
-            console.error('Failed to send announcement:', error);
-            res.status(500).json({ error: 'An internal error occurred while trying to send the announcement.' });
-        }
-    });
-
-    app.get('/api/dashboard-stats', async (req, res) => {
-        const guild = await getGuild();
-        if (!guild) return res.status(500).json({ error: 'Bot is not configured to a guild.' });
-
-        const invites = await guild.invites.fetch().catch(() => new Collection());
-        const totalInvites = invites.reduce((acc, invite) => acc + (invite.uses || 0), 0);
-
-        const activeTickets = guild.channels.cache.filter(c => c.name.startsWith('ticket-') && c.type === ChannelType.GuildText).size;
-
-        res.json({
-            totalMembers: guild.memberCount,
-            activeTickets,
-            totalInvites,
-            moderationActions: 'N/A' // This would require a database to track properly
-        });
-    });
-
-    app.get('/api/invite-stats', async (req, res) => {
-        const guild = await getGuild();
-        if (!guild) return res.status(500).json({ error: 'Bot is not configured to a guild.' });
-        
-        const invites = await guild.invites.fetch().catch(() => new Collection());
-        const inviteCount = new Collection<string, { username: string, invites: number }>();
-
-        for (const invite of invites.values()) {
-            if (invite.inviter) {
-                const user = inviteCount.get(invite.inviter.id) || { username: invite.inviter.username, invites: 0 };
-                user.invites += invite.uses || 0;
-                inviteCount.set(invite.inviter.id, user);
-            }
-        }
-        
-        const totalInvites = invites.reduce((acc, invite) => acc + (invite.uses || 0), 0);
-        const topInviter = inviteCount.sort((a, b) => b.invites - a.invites).first() || { username: 'N/A', invites: 0 };
-
-        res.json({
-            totalInvites,
-            topInviter,
-            conversionRate: 'N/A' // This is complex to calculate accurately without more data
-        });
-    });
-
-    app.listen(port, () => {
-        console.log(`Bot API server listening on http://localhost:${port}`);
-    });
 }
-
-start();
 
 // Add a type definition for the commands collection on the client
 declare module "discord.js" {
@@ -373,3 +269,5 @@ declare module "discord.js" {
     commands: Collection<string, any>;
   }
 }
+
+export { client };

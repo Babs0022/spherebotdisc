@@ -1,4 +1,6 @@
 import {NextResponse} from 'next/server';
+import { client } from '@/bot/core';
+import { TextChannel, EmbedBuilder } from 'discord.js';
 
 export async function POST(request: Request) {
   try {
@@ -10,23 +12,34 @@ export async function POST(request: Request) {
         {status: 400}
       );
     }
-
-    // The bot API runs on port 3001 by default
-    const botApiUrl =
-      process.env.BOT_API_URL || 'http://localhost:3001/announce';
-
-    const res = await fetch(botApiUrl, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({title, message}),
-    });
-
-    const resData = await res.json();
-    if (!res.ok) {
-      throw new Error(resData.error || 'The bot API returned an error.');
+    
+    if (!client.isReady()) {
+       return NextResponse.json(
+        { error: 'The bot is not ready yet. Please try again in a moment.' },
+        { status: 503 }
+      );
     }
 
-    return NextResponse.json({success: true});
+    const channelId = process.env.DISCORD_ANNOUNCEMENT_CHANNEL_ID;
+    if (!channelId) {
+        console.error('DISCORD_ANNOUNCEMENT_CHANNEL_ID is not set in .env file.');
+        return NextResponse.json({ error: 'Announcement channel is not configured on the bot server.' }, { status: 500 });
+    }
+
+    const channel = await client.channels.fetch(channelId);
+    if (channel instanceof TextChannel) {
+        const embed = new EmbedBuilder()
+            .setTitle(title)
+            .setDescription(message)
+            .setColor(0x5865F2) // Discord Blurple
+            .setTimestamp();
+        
+        await channel.send({ embeds: [embed] });
+        return NextResponse.json({ success: true, message: "Announcement sent." });
+    } else {
+        return NextResponse.json({ error: 'Announcement channel not found or is not a text channel.' }, { status: 404 });
+    }
+
   } catch (error) {
     console.error('API route error:', error);
     const errorMessage =
