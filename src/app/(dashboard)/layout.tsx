@@ -3,10 +3,8 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarInset,
   SidebarFooter,
   SidebarTrigger,
-  SidebarTop,
 } from "@/components/ui/sidebar";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { Button } from "@/components/ui/button";
@@ -27,8 +25,7 @@ export default function DashboardLayout({
                 <BotMessageSquare className="h-6 w-6 text-primary" />
               </a>
             </Button>
-            <span className="text-lg font-semibold">MysphereBot</span>
-            <SidebarTrigger className="ml-auto" />
+            <span className="text-lg font-semibold group-data-[state=collapsed]:hidden">MysphereBot</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -40,16 +37,21 @@ export default function DashboardLayout({
               <AvatarImage src="" alt="@admin" />
               <AvatarFallback>A</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
+            <div className="flex flex-col group-data-[state=collapsed]:hidden">
               <span className="font-medium text-sm">Admin</span>
               <span className="text-xs text-muted-foreground">Not logged in</span>
             </div>
           </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
-        <div className="p-4 sm:p-6 lg:p-8">{children}</div>
-      </SidebarInset>
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
+          <SidebarTrigger />
+        </header>
+        <main className="flex-1 overflow-auto">
+          <div className="p-4 sm:p-6 lg:p-8">{children}</div>
+        </main>
+      </div>
     </>
   );
 }
