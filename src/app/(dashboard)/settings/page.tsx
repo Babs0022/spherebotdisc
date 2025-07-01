@@ -31,7 +31,7 @@ export default function SettingsPage() {
   const handleSave = (category: string) => {
     toast({
       title: "Settings Saved",
-      description: `${category} settings have been updated.`,
+      description: `${category} settings have been updated. Note: some features are now managed via bot commands.`,
     });
   };
 
@@ -42,7 +42,7 @@ export default function SettingsPage() {
         description="Configure and manage your bot's features."
       />
 
-      <Tabs defaultValue="verification" className="w-full">
+      <Tabs defaultValue="roles" className="w-full">
         <TabsList className="grid w-full grid-cols-3 mb-6">
           <TabsTrigger value="verification">Member Verification</TabsTrigger>
           <TabsTrigger value="roles">Role Assignment</TabsTrigger>
@@ -64,14 +64,14 @@ export default function SettingsPage() {
                     Enable Member Verification
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    New members must complete a verification step to get access.
+                    This feature is not yet available via the dashboard. Advanced verification may require a future database integration.
                   </p>
                 </div>
-                <Switch />
+                <Switch disabled />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="verification-role">Verification Role</Label>
-                <Select>
+                <Select disabled>
                   <SelectTrigger id="verification-role">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
@@ -83,7 +83,7 @@ export default function SettingsPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button onClick={() => handleSave("Verification")}>Save Changes</Button>
+              <Button disabled onClick={() => handleSave("Verification")}>Save Changes</Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -93,7 +93,7 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Automated Role Assignment</CardTitle>
               <CardDescription>
-                Assign roles automatically based on user actions.
+                Reaction Roles are now managed via the `/reaction-role` bot command.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -103,20 +103,20 @@ export default function SettingsPage() {
                     Assign Roles on Reaction
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Let users get roles by reacting to a specific message.
+                    Use the `/reaction-role add` command in your server to link a message, emoji, and role.
                   </p>
                 </div>
-                <Switch />
+                <Switch disabled checked />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="reaction-message">Reaction Message ID</Label>
-                <Input id="reaction-message" placeholder="Enter message ID"/>
+                <Input id="reaction-message" placeholder="Enter message ID" disabled/>
               </div>
               <div className="space-y-2">
                 <Label>Reaction Role Mapping</Label>
                 <div className="flex items-center gap-2">
-                  <Input placeholder="Emoji" className="w-24"/>
-                  <Select>
+                  <Input placeholder="Emoji" className="w-24" disabled/>
+                  <Select disabled>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
@@ -125,10 +125,11 @@ export default function SettingsPage() {
                     </SelectContent>
                   </Select>
                 </div>
+                 <p className="text-xs text-muted-foreground">Use `/reaction-role add [message_id] [emoji] [role]`</p>
               </div>
             </CardContent>
             <CardFooter>
-              <Button onClick={() => handleSave("Role Assignment")}>Save Changes</Button>
+              <Button disabled onClick={() => handleSave("Role Assignment")}>Save Changes</Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -138,23 +139,23 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Interactive Games</CardTitle>
               <CardDescription>
-                Manage interactive games for community engagement.
+                Enable or disable games for your server.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Label>Enabled Games</Label>
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="tic-tac-toe" />
-                  <Label htmlFor="tic-tac-toe">Tic-Tac-Toe</Label>
+                  <Checkbox id="coinflip" disabled checked />
+                  <Label htmlFor="coinflip">Coin Flip</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                  <Checkbox id="rolldice" disabled checked />
+                  <Label htmlFor="rolldice">Roll Dice</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="trivia" />
-                  <Label htmlFor="trivia">Trivia</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="connect-four" />
-                  <Label htmlFor="connect-four">Connect Four</Label>
+                  <Checkbox id="meme" disabled checked />
+                  <Label htmlFor="meme">Meme Generator</Label>
                 </div>
               </div>
             </CardContent>

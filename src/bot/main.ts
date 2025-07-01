@@ -1,5 +1,5 @@
 
-import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder, Partials } from 'discord.js';
 import { config } from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +7,8 @@ import express from 'express';
 import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
 import { defaultServerRules } from '@/bot/rules';
 import { logModerationAction } from './utils/modlog';
+import * as levelingService from './services/leveling-service';
+import * as reactionRoleService from './services/reaction-role-service';
 
 config();
 
@@ -23,8 +25,10 @@ const client = new Client({
         GatewayIntentBits.GuildMessages, 
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildInvites,
-        GatewayIntentBits.GuildMembers
-    ] 
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.GuildMessageReactions
+    ],
+    partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
 
 // Extend client with a commands collection
@@ -76,13 +80,39 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 });
 
-// Listen for messages for Auto-Moderation
+// Listen for messages for Auto-Moderation and Leveling
 client.on(Events.MessageCreate, async message => {
     // Ignore messages from bots and from DMs
     if (message.author.bot || !message.guild) {
         return;
     }
 
+    // --- Leveling System ---
+    try {
+        const xpToGive = Math.floor(Math.random() * 11) + 15; // Random XP between 15 and 25
+        const leveledUpData = await levelingService.addXp(message.author.id, xpToGive);
+        
+        if (leveledUpData.leveledUp) {
+            const levelUpEmbed = new EmbedBuilder()
+                .setColor(0xFFD700) // Gold
+                .setTitle("Level Up!")
+                .setDescription(`Congratulations, ${message.author.toString()}! You have reached **Level ${leveledUpData.newLevel}**!`);
+            
+            // Try to send in the same channel, if fails, do nothing.
+            try {
+                const sentMessage = await message.channel.send({ embeds: [levelUpEmbed] });
+                // Delete the message after 10 seconds
+                setTimeout(() => sentMessage.delete().catch(console.error), 10000);
+            } catch (e) {
+                console.warn("Could not send level up message, likely missing permissions.");
+            }
+        }
+    } catch (error) {
+        console.error("Error in leveling system:", error);
+    }
+
+
+    // --- Auto-Moderation ---
     try {
         const result = await moderateChatMessage({
             message: message.content,
@@ -148,6 +178,63 @@ client.on(Events.GuildMemberAdd, async member => {
         await channel.send({ embeds: [embed] });
     } catch (error) {
         console.error("Failed to send welcome message:", error);
+    }
+});
+
+// --- Reaction Role Listeners ---
+
+client.on(Events.MessageReactionAdd, async (reaction, user) => {
+    if (user.bot) return;
+
+    // Handle partials
+    if (reaction.partial) {
+        try {
+            await reaction.fetch();
+        } catch (error) {
+            console.error('Something went wrong when fetching the message:', error);
+            return;
+        }
+    }
+    
+    const roleId = await reactionRoleService.getRoleForReaction(reaction.message.id, reaction.emoji.name!);
+    if (!roleId) return;
+
+    const guild = reaction.message.guild;
+    if (!guild) return;
+    
+    try {
+        const member = await guild.members.fetch(user.id);
+        await member.roles.add(roleId);
+        console.log(`Added role ${roleId} to user ${user.id}`);
+    } catch (error) {
+        console.error(`Could not add role for reaction:`, error);
+    }
+});
+
+client.on(Events.MessageReactionRemove, async (reaction, user) => {
+    if (user.bot) return;
+    
+    if (reaction.partial) {
+        try {
+            await reaction.fetch();
+        } catch (error) {
+            console.error('Something went wrong when fetching the message:', error);
+            return;
+        }
+    }
+
+    const roleId = await reactionRoleService.getRoleForReaction(reaction.message.id, reaction.emoji.name!);
+    if (!roleId) return;
+
+    const guild = reaction.message.guild;
+    if (!guild) return;
+
+    try {
+        const member = await guild.members.fetch(user.id);
+        await member.roles.remove(roleId);
+        console.log(`Removed role ${roleId} from user ${user.id}`);
+    } catch (error) {
+        console.error(`Could not remove role for reaction:`, error);
     }
 });
 
