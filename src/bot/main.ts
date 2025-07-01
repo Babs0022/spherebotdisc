@@ -1,8 +1,11 @@
+
 import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder } from 'discord.js';
 import { config } from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
+import { defaultServerRules } from '@/bot/rules';
 
 config();
 
@@ -71,6 +74,48 @@ client.on(Events.InteractionCreate, async interaction => {
         }
     }
 });
+
+// Listen for messages for Auto-Moderation
+client.on(Events.MessageCreate, async message => {
+    // Ignore messages from bots and from DMs
+    if (message.author.bot || !message.guild) {
+        return;
+    }
+
+    try {
+        const result = await moderateChatMessage({
+            message: message.content,
+            serverRules: defaultServerRules
+        });
+
+        if (result.violatesRules) {
+            // Try to DM the user first
+            try {
+                const dmEmbed = new EmbedBuilder()
+                    .setColor(0xED4245)
+                    .setTitle('Your Message Was Removed')
+                    .setDescription(`Your recent message in **${message.guild.name}** was automatically removed because it was flagged by our moderation AI.`)
+                    .addFields(
+                        { name: 'Your Message', value: `> ${message.content.split('\n').join('\n> ')}` },
+                        { name: 'Reason', value: result.explanation }
+                    )
+                    .setFooter({ text: 'Please review the server rules to avoid further infractions.' })
+                    .setTimestamp();
+                await message.author.send({ embeds: [dmEmbed] });
+            } catch (dmError) {
+                console.warn(`Could not send DM to ${message.author.tag}. They may have DMs disabled.`);
+            }
+
+            // Delete the message
+            await message.delete();
+            console.log(`Deleted message from ${message.author.tag} for rule violation.`);
+        }
+
+    } catch (error) {
+        console.error('Error during auto-moderation:', error);
+    }
+});
+
 
 const start = async () => {
     await loadCommands();

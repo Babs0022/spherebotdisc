@@ -14,6 +14,17 @@ export default {
         const { commands } = interaction.client;
         const commandName = interaction.options.getString('command');
 
+        const memberCommands = commands
+            .filter(cmd => !cmd.data.default_member_permissions)
+            .map(cmd => `\`/${cmd.data.name}\``)
+            .join(', ');
+
+        const adminCommands = commands
+            .filter(cmd => cmd.data.default_member_permissions)
+            .map(cmd => `\`/${cmd.data.name}\``)
+            .join(', ');
+
+
         if (commandName) {
             const command = commands.get(commandName.toLowerCase());
 
@@ -44,16 +55,6 @@ export default {
             await interaction.reply({ embeds: [embed], ephemeral: true });
 
         } else {
-             const memberCommands = commands
-                .filter(cmd => !cmd.data.default_member_permissions)
-                .map(cmd => `\`/${cmd.data.name}\`: ${cmd.data.description}`)
-                .join('\n');
-
-            const adminCommands = commands
-                .filter(cmd => cmd.data.default_member_permissions)
-                .map(cmd => `\`/${cmd.data.name}\`: ${cmd.data.description}`)
-                .join('\n');
-
             const embed = new EmbedBuilder()
                 .setTitle('MySphereBot Commands')
                 .setColor(0x5865F2)

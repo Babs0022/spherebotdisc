@@ -36,7 +36,7 @@ export default {
         }
 
         const embed = new EmbedBuilder()
-            .setColor(0xED4245) // Discord Red
+            .setColor(0xFFA500) // Orange
             .setTitle('User Kicked')
             .setDescription(`**${target.user.tag}** has been kicked.`)
             .addFields(
