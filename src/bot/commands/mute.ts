@@ -1,5 +1,6 @@
 
 import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction, PermissionFlagsBits, GuildMember } from 'discord.js';
+import { logModerationAction } from '../utils/modlog';
 
 const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 days in milliseconds
 
@@ -46,30 +47,32 @@ export default {
         const durationStr = interaction.options.getString('duration', true);
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
         
+        await interaction.deferReply({ ephemeral: true });
+
         if (!target) {
-            await interaction.reply({ content: "That user isn't in this server.", ephemeral: true });
+            await interaction.editReply({ content: "That user isn't in this server." });
             return;
         }
 
         if (target.id === interaction.user.id) {
-            await interaction.reply({ content: "You can't mute yourself!", ephemeral: true });
+            await interaction.editReply({ content: "You can't mute yourself!" });
             return;
         }
 
         if (!target.moderatable) {
-            await interaction.reply({ content: "I cannot mute that user. They may have a higher role than me or I lack permissions.", ephemeral: true });
+            await interaction.editReply({ content: "I cannot mute that user. They may have a higher role than me or I lack permissions." });
             return;
         }
         
         const durationMs = parseDuration(durationStr);
 
         if (!durationMs) {
-            await interaction.reply({ content: "Invalid duration format. Use `s` for seconds, `m` for minutes, `h` for hours, or `d` for days (e.g., `10m`, `2h`, `1d`).", ephemeral: true });
+            await interaction.editReply({ content: "Invalid duration format. Use `s` for seconds, `m` for minutes, `h` for hours, or `d` for days (e.g., `10m`, `2h`, `1d`)." });
             return;
         }
 
         if (durationMs > MAX_TIMEOUT_DURATION) {
-             await interaction.reply({ content: "The maximum mute duration is 28 days.", ephemeral: true });
+             await interaction.editReply({ content: "The maximum mute duration is 28 days." });
             return;
         }
 
@@ -82,15 +85,23 @@ export default {
                 .setDescription(`**${target.user.tag}** has been muted.`)
                 .addFields(
                     { name: 'Duration', value: durationStr, inline: true },
-                    { name: 'Reason', value: reason, inline: true },
-                    { name: 'Moderator', value: interaction.user.tag }
+                    { name: 'Reason', value: reason, inline: false },
                 )
                 .setTimestamp();
             
-            await interaction.reply({ embeds: [embed] });
+            await interaction.editReply({ content: `Successfully muted ${target.user.tag}.`, embeds: [embed] });
+
+            // Send log to mod-log channel
+            await logModerationAction(interaction, {
+                action: 'Mute',
+                target: target.user,
+                reason: `${reason} (Duration: ${durationStr})`,
+                color: 0xFFA500,
+            });
+
         } catch (error) {
             console.error("Error muting member:", error);
-            await interaction.reply({ content: "An error occurred while trying to mute the user.", ephemeral: true });
+            await interaction.editReply({ content: "An error occurred while trying to mute the user." });
         }
     },
 };

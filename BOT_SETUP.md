@@ -31,7 +31,7 @@ DISCORD_CLIENT_ID=...your-client-id-here...
 DISCORD_BOT_TOKEN=...your-bot-token-here...
 ```
 6.  While still on the **"Bot"** tab, scroll down to the **"Privileged Gateway Intents"** section.
-7.  Enable the **"MESSAGE CONTENT INTENT"**. This is required for the bot to read the content of messages. Make sure to save your changes.
+7.  Enable all three intents: **"PRESENCE INTENT"**, **"SERVER MEMBERS INTENT"**, and **"MESSAGE CONTENT INTENT"**. This is required for the bot to function correctly. Make sure to save your changes.
 
 ## 4. Enable Developer Mode
 
@@ -54,9 +54,12 @@ Before getting the Server and Channel IDs, you need to enable Developer Mode in 
 DISCORD_GUILD_ID=...your-server-id-here...
 ```
 
-## 6. Get the Announcement Channel ID
+## 6. Get Channel IDs
 
-The bot needs to know which channel to post announcements in.
+The bot needs to know which channels to use for specific features. **It is recommended to create new, private channels for these.**
+
+### A. Get the Announcement Channel ID
+This is the channel where announcements sent from the web dashboard or via the `/announce` command will be posted.
 
 1.  In your server, go to the text channel you want to use for announcements.
 2.  **Right-click on the channel name** in the channel list.
@@ -67,15 +70,36 @@ The bot needs to know which channel to post announcements in.
 DISCORD_ANNOUNCEMENT_CHANNEL_ID=...your-channel-id-here...
 ```
 
+### B. Get the Welcome Channel ID
+This is the channel where the bot will post a welcome message when a new user joins.
+
+1.  In your server, go to the text channel you want to use for welcome messages.
+2.  **Right-click on the channel name**.
+3.  Click **"Copy Channel ID"**.
+4.  Paste this value into your `.env` file for `DISCORD_WELCOME_CHANNEL_ID`.
+
+```env
+DISCORD_WELCOME_CHANNEL_ID=...your-channel-id-here...
+```
+
+### C. Get the Moderation Log Channel ID
+This is a **private** channel where moderators can see a log of all bans, kicks, mutes, warnings, and automatically deleted messages.
+
+1.  Create a new text channel (e.g., `#mod-logs`). Make sure it is private and only visible to your moderator roles.
+2.  **Right-click on the channel name**.
+3.  Click **"Copy Channel ID"**.
+4.  Paste this value into your `.env` file for `DISCORD_LOG_CHANNEL_ID`.
+
+```env
+DISCORD_LOG_CHANNEL_ID=...your-channel-id-here...
+```
+
 ## 7. Invite the Bot to Your Server
 
 1.  Go back to the [Discord Developer Portal](https://discord.com/developers/applications) and select your application.
 2.  Go to the **"OAuth2" -> "URL Generator"** tab.
 3.  In the **"Scopes"** section, check the boxes for `bot` and `applications.commands`.
-4.  A new **"Bot Permissions"** section will appear below. Give your bot the permissions it needs. For the current setup, you should at least select:
-    *   `Send Messages`
-    *   `Embed Links`
-    *   `Read Message History`
+4.  A new **"Bot Permissions"** section will appear below. Give your bot the permissions it needs. For all features to work, select **Administrator**. This is the simplest way to ensure all commands function correctly.
 5.  Scroll down and copy the **"Generated URL"**.
 6.  Paste this URL into a new browser tab and follow the prompts to add the bot to your server.
 

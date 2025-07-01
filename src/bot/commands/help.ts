@@ -1,5 +1,5 @@
 
-import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction, PermissionFlagsBits } from 'discord.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -15,15 +15,18 @@ export default {
         const commandName = interaction.options.getString('command');
 
         const memberCommands = commands
-            .filter(cmd => !cmd.data.default_member_permissions)
+            .filter(cmd => !cmd.data.default_member_permissions && cmd.data.name !== 'ticket') // Filter out complex commands
             .map(cmd => `\`/${cmd.data.name}\``)
+            .sort()
             .join(', ');
+        
+        const ticketCommand = '`/ticket create`, `/ticket close`';
 
         const adminCommands = commands
             .filter(cmd => cmd.data.default_member_permissions)
             .map(cmd => `\`/${cmd.data.name}\``)
+            .sort()
             .join(', ');
-
 
         if (commandName) {
             const command = commands.get(commandName.toLowerCase());
@@ -61,6 +64,7 @@ export default {
                 .setDescription('Here is a list of all available commands. For more info on a specific command, use `/help [command name]`.')
                 .addFields(
                     { name: 'Member Commands', value: memberCommands || 'No member commands available.' },
+                    { name: 'Support Tickets', value: ticketCommand },
                     { name: 'Admin Commands', value: adminCommands || 'No admin commands available.' }
                 )
                 .setTimestamp()

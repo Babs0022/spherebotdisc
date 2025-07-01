@@ -6,6 +6,7 @@ import path from 'node:path';
 import express from 'express';
 import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
 import { defaultServerRules } from '@/bot/rules';
+import { logModerationAction } from './utils/modlog';
 
 config();
 
@@ -109,10 +110,44 @@ client.on(Events.MessageCreate, async message => {
             // Delete the message
             await message.delete();
             console.log(`Deleted message from ${message.author.tag} for rule violation.`);
+
+            // Log the action
+            await logModerationAction(message, {
+                action: 'Auto-moderation',
+                target: message.author,
+                reason: `**Violating Message:**\n${message.content}\n\n**AI Explanation:**\n${result.explanation}`,
+                color: 0xED4245,
+            });
         }
 
     } catch (error) {
         console.error('Error during auto-moderation:', error);
+    }
+});
+
+
+// Listen for new members joining
+client.on(Events.GuildMemberAdd, async member => {
+    const welcomeChannelId = process.env.DISCORD_WELCOME_CHANNEL_ID;
+    if (!welcomeChannelId) return;
+
+    try {
+        const channel = await member.guild.channels.fetch(welcomeChannelId);
+        if (!(channel instanceof TextChannel)) {
+            console.warn(`Welcome channel (${welcomeChannelId}) not found or is not a text channel.`);
+            return;
+        }
+
+        const embed = new EmbedBuilder()
+            .setColor(0x57F287) // Discord Green
+            .setTitle(`Welcome to ${member.guild.name}!`)
+            .setDescription(`Welcome, ${member.toString()}! We're glad you're here.\n\nPlease be sure to read the server rules. We hope you enjoy your stay!`)
+            .setThumbnail(member.user.displayAvatarURL())
+            .setTimestamp();
+
+        await channel.send({ embeds: [embed] });
+    } catch (error) {
+        console.error("Failed to send welcome message:", error);
     }
 });
 
