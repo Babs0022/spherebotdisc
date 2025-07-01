@@ -1,4 +1,5 @@
-import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction } from 'discord.js';
+
+import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction, PermissionFlagsBits } from 'discord.js';
 import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
 
 // This is a placeholder. In a real application, you'd fetch this from a database or config file.
@@ -15,7 +16,9 @@ export default {
         .addStringOption(option =>
             option.setName('message')
                 .setDescription('The message to moderate.')
-                .setRequired(true)),
+                .setRequired(true))
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+        .setDMPermission(false),
     async execute(interaction: ChatInputCommandInteraction) {
         // Defer reply to give the AI time to process
         await interaction.deferReply({ ephemeral: true });
