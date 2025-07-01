@@ -1,13 +1,14 @@
-import { client } from '@/bot/core';
-import type { Guild } from 'discord.js';
+import type { Guild, Client } from 'discord.js';
 
 /**
  * Fetches the configured guild instance.
  * @returns The guild instance, or null if not found or not configured.
  */
 export async function getGuild(): Promise<Guild | null> {
-    if (!client.isReady()) {
-        console.warn("getGuild called before client is ready.");
+    const client = (global as any).discordClient as Client;
+
+    if (!client || !client.isReady()) {
+        console.warn("getGuild called but client is not ready or not found on global scope.");
         return null;
     }
     
@@ -17,7 +18,7 @@ export async function getGuild(): Promise<Guild | null> {
         return null;
     }
     try {
-        // Use client from the imported core module
+        // Use client from the global scope
         return await client.guilds.fetch(guildId);
     } catch (error) {
         console.error("Could not fetch the configured guild:", error);

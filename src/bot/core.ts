@@ -28,6 +28,9 @@ const client = new Client({
 // Extend client with a commands collection
 client.commands = new Collection();
 
+// Make the client available on the global scope for API routes
+(global as any).discordClient = client;
+
 const loadCommands = async () => {
     for (const command of commands) {
         // Set a new item in the Collection with the key as the command name and the value as the exported module

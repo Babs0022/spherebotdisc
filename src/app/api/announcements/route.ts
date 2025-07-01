@@ -1,10 +1,10 @@
 import {NextResponse} from 'next/server';
-import { client } from '@/bot/core';
-import { TextChannel, EmbedBuilder } from 'discord.js';
+import { TextChannel, EmbedBuilder, type Client } from 'discord.js';
 
 export async function POST(request: Request) {
   try {
     const {title, message} = await request.json();
+    const client = (global as any).discordClient as Client;
 
     if (!title || !message) {
       return NextResponse.json(
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
       );
     }
     
-    if (!client.isReady()) {
+    if (!client || !client.isReady()) {
        return NextResponse.json(
         { error: 'The bot is not ready yet. Please try again in a moment.' },
         { status: 503 }
