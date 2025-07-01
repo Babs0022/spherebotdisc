@@ -29,15 +29,22 @@ export default {
 
             if (command.data.options?.length > 0) {
                 const options = command.data.options.map((opt: any) => {
-                    return `\`${opt.name}\`: ${opt.description} ${opt.required ? '(Required)' : ''}`;
+                    let optionDesc = `\`${opt.name}\`: ${opt.description}`;
+                    if (opt.required) {
+                        optionDesc += ' (Required)';
+                    }
+                    if (opt.options) { // For subcommands
+                         return opt.options.map((subOpt: any) => `\`${opt.name} ${subOpt.name}\`: ${subOpt.description}`).join('\n');
+                    }
+                    return optionDesc;
                 }).join('\n');
-                embed.addFields({ name: 'Options', value: options });
+                embed.addFields({ name: 'Usage', value: options });
             }
 
             await interaction.reply({ embeds: [embed], ephemeral: true });
 
         } else {
-            const memberCommands = commands
+             const memberCommands = commands
                 .filter(cmd => !cmd.data.default_member_permissions)
                 .map(cmd => `\`/${cmd.data.name}\`: ${cmd.data.description}`)
                 .join('\n');
