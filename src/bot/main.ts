@@ -108,6 +108,27 @@ client.on(Events.MessageCreate, async message => {
                 console.warn("Could not send level up message, likely missing permissions.");
             }
         }
+        
+        // Handle role rewards
+        if (leveledUpData.rewardRoleIds.length > 0 && message.member) {
+            for (const roleId of leveledUpData.rewardRoleIds) {
+                try {
+                    const role = await message.guild!.roles.fetch(roleId);
+                    if (role && !message.member.roles.cache.has(role.id)) {
+                        await message.member.roles.add(role);
+                        const rewardEmbed = new EmbedBuilder()
+                            .setColor(0x57F287) // Green
+                            .setTitle("Role Reward!")
+                            .setDescription(`🎉 You've reached a new milestone and earned the **${role.name}** role!`);
+                        
+                        await message.channel.send({ content: message.author.toString(), embeds: [rewardEmbed] });
+                    }
+                } catch (roleError) {
+                    console.error(`Failed to assign level reward role ${roleId}:`, roleError);
+                }
+            }
+        }
+
     } catch (error) {
         console.error("Error in leveling system:", error);
     }
