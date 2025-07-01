@@ -37,12 +37,12 @@ export default function DashboardLayout({
         <SidebarFooter>
           <div className="flex items-center gap-3 p-2">
             <Avatar className="h-9 w-9">
-              <AvatarImage src="https://placehold.co/100x100.png" alt="@user" />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarImage src="" alt="@admin" />
+              <AvatarFallback>A</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-              <span className="font-medium text-sm">Server Admin</span>
-              <span className="text-xs text-muted-foreground">admin@mysphere.io</span>
+              <span className="font-medium text-sm">Admin</span>
+              <span className="text-xs text-muted-foreground">Not logged in</span>
             </div>
           </div>
         </SidebarFooter>

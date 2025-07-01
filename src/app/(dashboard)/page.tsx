@@ -9,10 +9,10 @@ import {
 import { Activity, Ticket, Users, MessageSquarePlus } from "lucide-react";
 
 const stats = [
-  { title: "Active Tickets", value: "12", icon: Ticket },
-  { title: "Total Members", value: "1,204", icon: Users },
-  { title: "Moderation Actions", value: "87", icon: Activity },
-  { title: "New Invites (24h)", value: "5", icon: MessageSquarePlus },
+  { title: "Active Tickets", value: "N/A", icon: Ticket },
+  { title: "Total Members", value: "N/A", icon: Users },
+  { title: "Moderation Actions", value: "N/A", icon: Activity },
+  { title: "Total Invites", value: "N/A", icon: MessageSquarePlus },
 ];
 
 export default function DashboardPage() {
@@ -45,7 +45,7 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-48 text-muted-foreground">
-            <p>Real-time activity log will be displayed here in the future.</p>
+            <p>Real-time activity data will be displayed here once connected to your bot.</p>
           </div>
         </CardContent>
       </Card>

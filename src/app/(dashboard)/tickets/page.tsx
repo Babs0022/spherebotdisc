@@ -28,7 +28,7 @@ export default function TicketsPage() {
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-48 text-muted-foreground">
-            <p>Support ticket data will be displayed here in the future.</p>
+            <p>Support ticket data will be displayed here once connected to your bot.</p>
           </div>
         </CardContent>
       </Card>

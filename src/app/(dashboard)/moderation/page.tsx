@@ -38,12 +38,6 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-const defaultServerRules = `1. Be respectful to all members. No hate speech, harassment, or personal attacks.
-2. No spamming or excessive self-promotion.
-3. Keep conversations in the appropriate channels.
-4. No NSFW content.
-5. Do not share personal information of others.`;
-
 export default function ModerationPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ModerateChatMessageOutput | null>(null);
@@ -53,7 +47,7 @@ export default function ModerationPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       message: "",
-      serverRules: defaultServerRules,
+      serverRules: "",
     },
   });
 

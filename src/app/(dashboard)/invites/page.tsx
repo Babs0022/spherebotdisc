@@ -22,8 +22,8 @@ export default function InvitesPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">142</div>
-            <p className="text-xs text-muted-foreground">+15 this month</p>
+            <div className="text-2xl font-bold">N/A</div>
+            <p className="text-xs text-muted-foreground">Data not available</p>
           </CardContent>
         </Card>
         <Card>
@@ -32,8 +32,8 @@ export default function InvitesPage() {
             <Trophy className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">@stellar_gazer</div>
-            <p className="text-xs text-muted-foreground">28 total invites</p>
+            <div className="text-2xl font-bold">N/A</div>
+            <p className="text-xs text-muted-foreground">Data not available</p>
           </CardContent>
         </Card>
         <Card>
@@ -42,9 +42,9 @@ export default function InvitesPage() {
             <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">89%</div>
+            <div className="text-2xl font-bold">N/A</div>
             <p className="text-xs text-muted-foreground">
-              Percentage of invites that resulted in a join.
+              Data not available
             </p>
           </CardContent>
         </Card>
@@ -56,7 +56,7 @@ export default function InvitesPage() {
         </CardHeader>
         <CardContent>
            <div className="flex items-center justify-center h-48 text-muted-foreground">
-            <p>Recent invite data will be displayed here in the future.</p>
+            <p>Recent invite data will be displayed here once connected to your bot.</p>
           </div>
         </CardContent>
       </Card>

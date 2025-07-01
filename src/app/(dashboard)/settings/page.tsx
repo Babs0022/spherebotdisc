@@ -67,7 +67,7 @@ export default function SettingsPage() {
                     New members must complete a verification step to get access.
                   </p>
                 </div>
-                <Switch defaultChecked />
+                <Switch />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="verification-role">Verification Role</Label>
@@ -76,9 +76,7 @@ export default function SettingsPage() {
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="verified">Verified Member</SelectItem>
-                    <SelectItem value="community">Community</SelectItem>
-                    <SelectItem value="newbie">Newbie</SelectItem>
+                    {/* Roles will be loaded from your server */}
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">This role is assigned after successful verification.</p>
@@ -117,15 +115,13 @@ export default function SettingsPage() {
               <div className="space-y-2">
                 <Label>Reaction Role Mapping</Label>
                 <div className="flex items-center gap-2">
-                  <Input placeholder="Emoji (e.g., ✅)" className="w-24"/>
+                  <Input placeholder="Emoji" className="w-24"/>
                   <Select>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="gamer">Gamer</SelectItem>
-                      <SelectItem value="developer">Developer</SelectItem>
-                      <SelectItem value="designer">Designer</SelectItem>
+                       {/* Roles will be loaded from your server */}
                     </SelectContent>
                   </Select>
                 </div>
@@ -149,11 +145,11 @@ export default function SettingsPage() {
               <Label>Enabled Games</Label>
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="tic-tac-toe" defaultChecked />
+                  <Checkbox id="tic-tac-toe" />
                   <Label htmlFor="tic-tac-toe">Tic-Tac-Toe</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="trivia" defaultChecked />
+                  <Checkbox id="trivia" />
                   <Label htmlFor="trivia">Trivia</Label>
                 </div>
                 <div className="flex items-center space-x-2">
