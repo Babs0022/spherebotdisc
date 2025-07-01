@@ -1,4 +1,7 @@
 
+"use client";
+
+import { useState, useEffect } from "react";
 import { PageHeader } from "@/components/page-header";
 import {
   Card,
@@ -6,16 +9,52 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Activity, Ticket, Users, MessageSquarePlus } from "lucide-react";
+import { Activity, Ticket, Users, UserPlus, ShieldCheck } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const stats = [
-  { title: "Active Tickets", value: "N/A", icon: Ticket },
-  { title: "Total Members", value: "N/A", icon: Users },
-  { title: "Moderation Actions", value: "N/A", icon: Activity },
-  { title: "Total Invites", value: "N/A", icon: MessageSquarePlus },
-];
+interface DashboardStats {
+  totalMembers: number;
+  activeTickets: number;
+  totalInvites: number;
+  moderationActions: string;
+}
 
 export default function DashboardPage() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const botApiUrl = process.env.NEXT_PUBLIC_BOT_API_URL || 'http://localhost:3001/api/dashboard-stats';
+        const response = await fetch(botApiUrl);
+        if (!response.ok) {
+          throw new Error('Failed to fetch stats from bot API');
+        }
+        const data = await response.json();
+        setStats(data);
+      } catch (error) {
+        console.error("Error fetching dashboard stats:", error);
+         setStats({ // Set default stats on error
+          totalMembers: 0,
+          activeTickets: 0,
+          totalInvites: 0,
+          moderationActions: 'N/A'
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  const statCards = [
+    { title: "Total Members", value: stats?.totalMembers, icon: Users, loading: isLoading },
+    { title: "Active Tickets", value: stats?.activeTickets, icon: Ticket, loading: isLoading },
+    { title: "Total Invites", value: stats?.totalInvites, icon: UserPlus, loading: isLoading },
+    { title: "Moderation Actions", value: stats?.moderationActions, icon: ShieldCheck, loading: isLoading },
+  ];
+
   return (
     <>
       <PageHeader
@@ -24,7 +63,7 @@ export default function DashboardPage() {
       />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
@@ -33,7 +72,7 @@ export default function DashboardPage() {
               <stat.icon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
+              {stat.loading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{stat.value ?? 'N/A'}</div>}
             </CardContent>
           </Card>
         ))}
