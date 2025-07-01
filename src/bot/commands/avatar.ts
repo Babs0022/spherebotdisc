@@ -9,6 +9,7 @@ export default {
                 .setDescription("The user's avatar to show")
                 .setRequired(false)),
     async execute(interaction: ChatInputCommandInteraction) {
+        await interaction.deferReply();
         const user = interaction.options.getUser('target') || interaction.user;
         
         const embed = new EmbedBuilder()
@@ -17,6 +18,6 @@ export default {
             .setColor(0x5865F2) // Discord Blurple
             .setTimestamp();
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] });
     },
 };

@@ -11,6 +11,8 @@ export default {
                 .setRequired(false)),
                 
     async execute(interaction: ChatInputCommandInteraction) {
+        await interaction.deferReply({ ephemeral: true });
+
         const { commands } = interaction.client;
         const commandName = interaction.options.getString('command');
 
@@ -18,7 +20,7 @@ export default {
             const command = commands.get(commandName.toLowerCase());
 
             if (!command) {
-                await interaction.reply({ content: `Sorry, I couldn't find a command named \`${commandName}\`.`, ephemeral: true });
+                await interaction.editReply({ content: `Sorry, I couldn't find a command named \`${commandName}\`.` });
                 return;
             }
 
@@ -41,7 +43,7 @@ export default {
                 embed.addFields({ name: 'Usage', value: options });
             }
 
-            await interaction.reply({ embeds: [embed], ephemeral: true });
+            await interaction.editReply({ embeds: [embed] });
 
         } else {
             const memberCommandsList: string[] = [];
@@ -66,7 +68,7 @@ export default {
                 .setTimestamp()
                 .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL()! });
 
-            await interaction.reply({ embeds: [embed], ephemeral: true });
+            await interaction.editReply({ embeds: [embed] });
         }
     },
 };

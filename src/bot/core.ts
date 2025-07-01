@@ -1,13 +1,12 @@
 
 import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder, Partials, ChannelType } from 'discord.js';
 import { config } from 'dotenv';
-import fs from 'node:fs';
-import path from 'node:path';
 import { moderateChatMessage } from '@/ai/flows/moderate-chat-messages';
 import { defaultServerRules } from '@/bot/rules';
 import { logModerationAction } from './utils/modlog';
 import * as levelingService from './services/leveling-service';
 import * as reactionRoleService from './services/reaction-role-service';
+import { commands } from './commands';
 
 config();
 
@@ -30,19 +29,12 @@ const client = new Client({
 client.commands = new Collection();
 
 const loadCommands = async () => {
-    const commandsPath = path.join(__dirname, 'commands');
-    if (!fs.existsSync(commandsPath)) return;
-    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.ts') || file.endsWith('.js'));
-
-    for (const file of commandFiles) {
-        const filePath = path.join(commandsPath, file);
-        const command = await import(filePath);
-        const cmd = command.default;
+    for (const command of commands) {
         // Set a new item in the Collection with the key as the command name and the value as the exported module
-        if (cmd && 'data' in cmd && 'execute' in cmd) {
-            client.commands.set(cmd.data.name, cmd);
+        if (command && 'data' in command && 'execute' in command) {
+            client.commands.set(command.data.name, command);
         } else {
-            console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+            console.log(`[WARNING] A command is missing a required "data" or "execute" property.`);
         }
     }
 }

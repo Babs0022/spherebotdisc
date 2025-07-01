@@ -1,7 +1,7 @@
+
 import { REST, Routes } from 'discord.js';
 import { config } from 'dotenv';
-import fs from 'node:fs';
-import path from 'node:path';
+import { commands as commandModules } from './commands';
 
 config();
 
@@ -15,18 +15,10 @@ if (!token || !clientId || !guildId) {
 
 const deploy = async () => {
     const commands = [];
-    const commandsPath = path.join(__dirname, 'commands');
-    if (!fs.existsSync(commandsPath)) {
-        console.log("Commands directory not found, skipping deployment.");
-        return;
-    }
-    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.ts') || file.endsWith('.js'));
-
-    for (const file of commandFiles) {
-        const filePath = path.join(commandsPath, file);
-        const command = await import(filePath);
-        if (command.default && 'data' in command.default) {
-            commands.push(command.default.data.toJSON());
+    
+    for (const command of commandModules) {
+        if (command && 'data' in command) {
+            commands.push(command.data.toJSON());
         }
     }
 

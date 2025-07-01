@@ -6,6 +6,7 @@ export default {
         .setName('coinflip')
         .setDescription('Flips a coin.'),
     async execute(interaction: ChatInputCommandInteraction) {
+        await interaction.deferReply();
         const result = Math.random() < 0.5 ? 'Heads' : 'Tails';
 
         const embed = new EmbedBuilder()
@@ -15,6 +16,6 @@ export default {
             .setTimestamp()
             .setFooter({ text: `Flipped by ${interaction.user.tag}` });
         
-        await interaction.reply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] });
     },
 };

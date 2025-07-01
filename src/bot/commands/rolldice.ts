@@ -6,6 +6,7 @@ export default {
         .setName('rolldice')
         .setDescription('Rolls a six-sided die.'),
     async execute(interaction: ChatInputCommandInteraction) {
+        await interaction.deferReply();
         const result = Math.floor(Math.random() * 6) + 1;
         
         const embed = new EmbedBuilder()
@@ -15,6 +16,6 @@ export default {
             .setTimestamp()
             .setFooter({ text: `Rolled by ${interaction.user.tag}` });
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] });
     },
 };
