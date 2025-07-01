@@ -9,42 +9,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Send } from "lucide-react";
-
-const pastAnnouncements = [
-  {
-    title: "Server Maintenance",
-    date: "2024-07-20",
-    status: "Sent",
-  },
-  {
-    title: "New Game Night!",
-    date: "2024-07-18",
-    status: "Sent",
-  },
-  {
-    title: "Community Poll",
-    date: "2024-07-15",
-    status: "Sent",
-  },
-];
+import { Loader2, Send } from "lucide-react";
 
 export default function AnnouncementsPage() {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!title || !message) {
       toast({
         variant: "destructive",
@@ -53,13 +27,37 @@ export default function AnnouncementsPage() {
       });
       return;
     }
-    // Logic to send announcement
-    toast({
-      title: "Announcement Sent!",
-      description: `"${title}" has been posted.`,
-    });
-    setTitle("");
-    setMessage("");
+
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/announcements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, message }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "An unknown error occurred.");
+      }
+
+      toast({
+        title: "Announcement Sent!",
+        description: `"${title}" has been successfully posted.`,
+      });
+      setTitle("");
+      setMessage("");
+
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Failed to Send Announcement",
+        description: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -83,6 +81,7 @@ export default function AnnouncementsPage() {
                   placeholder="e.g., Server Maintenance"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
+                  disabled={isLoading}
                 />
               </div>
               <div className="grid gap-2">
@@ -93,9 +92,13 @@ export default function AnnouncementsPage() {
                   className="min-h-48"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
+                  disabled={isLoading}
                 />
               </div>
-              <Button onClick={handleSend}><Send />Send Announcement</Button>
+              <Button onClick={handleSend} disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
+                Send Announcement
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -121,32 +124,6 @@ export default function AnnouncementsPage() {
           </Card>
         </div>
       </div>
-      
-      <Card className="mt-8">
-        <CardHeader>
-          <CardTitle>Past Announcements</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pastAnnouncements.map((ann, i) => (
-                <TableRow key={i}>
-                  <TableCell className="font-medium">{ann.title}</TableCell>
-                  <TableCell>{ann.date}</TableCell>
-                  <TableCell><Badge variant="secondary">{ann.status}</Badge></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </>
   );
 }

@@ -33,22 +33,41 @@ DISCORD_BOT_TOKEN=...your-bot-token-here...
 6.  While still on the **"Bot"** tab, scroll down to the **"Privileged Gateway Intents"** section.
 7.  Enable the **"MESSAGE CONTENT INTENT"**. This is required for the bot to read the content of messages. Make sure to save your changes.
 
-## 4. Get the Guild (Server) ID
+## 4. Enable Developer Mode
+
+Before getting the Server and Channel IDs, you need to enable Developer Mode in your Discord client.
 
 1.  Open your Discord client (either the app or in your browser).
 2.  Go to your **User Settings** (the gear icon in the bottom left).
 3.  Go to the **"Advanced"** tab.
 4.  Enable **"Developer Mode"**.
-5.  Close the settings. Now, go to the server you want to add the bot to.
-6.  **Right-click on the server's icon** in the server list on the left.
-7.  Click **"Copy Server ID"**.
-8.  Paste this value into your `.env` file for `DISCORD_GUILD_ID`.
+5.  Close the settings.
+
+## 5. Get the Guild (Server) ID
+
+1.  Go to the server you want to add the bot to.
+2.  **Right-click on the server's icon** in the server list on the left.
+3.  Click **"Copy Server ID"**.
+4.  Paste this value into your `.env` file for `DISCORD_GUILD_ID`.
 
 ```env
 DISCORD_GUILD_ID=...your-server-id-here...
 ```
 
-## 5. Invite the Bot to Your Server
+## 6. Get the Announcement Channel ID
+
+The bot needs to know which channel to post announcements in.
+
+1.  In your server, go to the text channel you want to use for announcements.
+2.  **Right-click on the channel name** in the channel list.
+3.  Click **"Copy Channel ID"**.
+4.  Paste this value into your `.env` file for `DISCORD_ANNOUNCEMENT_CHANNEL_ID`.
+
+```env
+DISCORD_ANNOUNCEMENT_CHANNEL_ID=...your-channel-id-here...
+```
+
+## 7. Invite the Bot to Your Server
 
 1.  Go back to the [Discord Developer Portal](https://discord.com/developers/applications) and select your application.
 2.  Go to the **"OAuth2" -> "URL Generator"** tab.

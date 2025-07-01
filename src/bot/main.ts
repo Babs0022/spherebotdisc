@@ -1,7 +1,8 @@
-import { Client, Events, GatewayIntentBits, Collection } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Collection, TextChannel, EmbedBuilder } from 'discord.js';
 import { config } from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
+import express from 'express';
 
 config();
 
@@ -67,6 +68,47 @@ const start = async () => {
     await loadCommands();
     // Log in to Discord with your client's token
     await client.login(token);
+
+    // Start bot API server for web dashboard communication
+    const app = express();
+    const port = process.env.BOT_API_PORT || 3001;
+    app.use(express.json());
+
+    app.post('/announce', async (req, res) => {
+        const { title, message } = req.body;
+        const channelId = process.env.DISCORD_ANNOUNCEMENT_CHANNEL_ID;
+
+        if (!title || !message) {
+            return res.status(400).json({ error: 'Title and message are required.' });
+        }
+        if (!channelId) {
+            console.error('DISCORD_ANNOUNCEMENT_CHANNEL_ID is not set in .env file.');
+            return res.status(500).json({ error: 'Announcement channel is not configured on the bot server.' });
+        }
+
+        try {
+            const channel = await client.channels.fetch(channelId);
+            if (channel instanceof TextChannel) {
+                const embed = new EmbedBuilder()
+                    .setTitle(title)
+                    .setDescription(message)
+                    .setColor(0x5865F2) // Discord Blurple
+                    .setTimestamp();
+                
+                await channel.send({ embeds: [embed] });
+                res.status(200).json({ success: true, message: "Announcement sent." });
+            } else {
+                res.status(404).json({ error: 'Announcement channel not found or is not a text channel.' });
+            }
+        } catch (error) {
+            console.error('Failed to send announcement:', error);
+            res.status(500).json({ error: 'An internal error occurred while trying to send the announcement.' });
+        }
+    });
+
+    app.listen(port, () => {
+        console.log(`Bot API server listening on http://localhost:${port}`);
+    });
 }
 
 start();
